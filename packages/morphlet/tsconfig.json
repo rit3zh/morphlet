@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "paths": {
+      "morphlet": [
+        "./src/index"
+      ]
+    }
+  },
+  "exclude": [
+    "lib",
+    "node_modules"
+  ]
+}
