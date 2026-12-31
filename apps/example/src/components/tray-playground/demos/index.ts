@@ -4,6 +4,7 @@ import type { TrayContentProps, TrayTransition } from 'morphlet';
 import type { SFSymbol } from '../../symbol-view';
 import type { IPlaygroundSettings } from '../playground.theme';
 import { AlertDemo } from './alert-demo';
+import { FoldersDemo } from './folders-demo';
 import { FullScreenDemo } from './full-screen-demo';
 import { KeyboardDemo } from './keyboard-demo';
 import { ScrollingDemo } from './scrolling-demo';
@@ -31,6 +32,15 @@ export const DEMOS: IDemo[] = [
     icon: 'rectangle.grid.3x3',
     defaultView: 'options',
     Component: WalletDemo,
+  },
+  {
+    key: 'folders',
+    transition: 'morph',
+    title: 'Titles',
+    subtitle: 'Shifts as you navigate',
+    icon: 'folder.badge.plus',
+    defaultView: 'folders',
+    Component: FoldersDemo,
   },
   {
     key: 'alert',
