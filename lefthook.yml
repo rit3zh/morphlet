@@ -3,12 +3,18 @@ pre-commit:
   commands:
 
     lint:
-      glob: "*.{js,ts,jsx,tsx}"
+      glob: "*.{js,mjs,ts,jsx,tsx}"
+      exclude:
+        - "apps/web/**"
       run: bunx eslint {staged_files}
 
+    web:
+      glob: "apps/web/**"
+      run: bun run web check
+
     types:
-      glob: "*.{js,ts, jsx, tsx}"
-      run: bunx tsc
+      glob: "*.{js,ts,jsx,tsx}"
+      run: bun run typecheck
 commit-msg:
   parallel: true
   commands:
