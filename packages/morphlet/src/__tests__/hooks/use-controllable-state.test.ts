@@ -1,6 +1,5 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { act, renderHook } from '@testing-library/react-native';
-
 import { useControllableState } from '../../hooks';
 
 describe('useControllableState', () => {
