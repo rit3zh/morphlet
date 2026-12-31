@@ -28,6 +28,7 @@ export default function PlaygroundScreen() {
       <StatusBar style="dark" />
 
       <ScrollView
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
           styles.content,
           { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 24 },
