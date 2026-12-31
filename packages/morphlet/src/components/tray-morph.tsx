@@ -1,7 +1,6 @@
 import * as React from 'react';
 import { useContext } from 'react';
 import { View } from 'react-native';
-
 import { COMPONENT_NAMES, TRAY_DEFAULTS } from '../constants';
 import { TrayContext } from '../context';
 import type { ITrayMorphProps } from '../interfaces';
