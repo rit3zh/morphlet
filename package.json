@@ -1,69 +1,39 @@
 {
-  "name": "morphlet",
-  "version": "0.1.3",
-  "description": "A morphing floating tray for React Native.",
-  "main": "./lib/module/index.js",
-  "types": "./lib/typescript/src/index.d.ts",
-  "exports": {
-    ".": {
-      "morphlet-source": "./src/index.ts",
-      "types": "./lib/typescript/src/index.d.ts",
-      "default": "./lib/module/index.js"
-    },
-    "./package.json": "./package.json"
-  },
-  "files": [
-    "src",
-    "lib",
-    "common",
-    "ios",
-    "android",
-    "!android/build",
-    "!android/.gradle",
-    "*.podspec",
-    "react-native.config.js",
-    "!ios/build",
-    "!android/gradle",
-    "!android/gradlew",
-    "!android/gradlew.bat",
-    "!android/local.properties",
-    "!**/__tests__",
-    "!**/__fixtures__",
-    "!**/__mocks__",
-    "!**/.*"
-  ],
-  "scripts": {
-    "example": "bun --filter morphlet-example",
-    "clean": "del-cli lib",
-    "prepare": "bob build",
-    "typecheck": "tsc",
-    "lint": "eslint \"**/*.{js,ts,tsx}\"",
-    "test": "jest",
-    "release": "release-it --only-version",
-    "test:watch": "jest --watch"
-  },
-  "keywords": [
-    "react-native",
-    "ios",
-    "tray",
-    "drawer",
-    "bottom-sheet",
-    "family",
-    "morph",
-    "fabric"
-  ],
+  "name": "morphlet-monorepo",
+  "private": true,
+  "license": "MIT",
+  "homepage": "https://morphlet.rit3zh.dev",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/rit3zh/morphlet.git"
   },
-  "author": "rit3zh <thisismyn07@gmail.com> (https://github.com/rit3zh)",
-  "license": "MIT",
-  "bugs": {
-    "url": "https://github.com/rit3zh/morphlet/issues"
-  },
-  "homepage": "https://github.com/rit3zh/morphlet#readme",
-  "publishConfig": {
-    "registry": "https://registry.npmjs.org/"
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "lib": "bun run --cwd packages/morphlet",
+    "example": "bun run --cwd apps/example",
+    "web": "bun run --cwd apps/web",
+    "dev:example": "bun run example start",
+    "dev:web": "bun run web dev",
+    "ios": "bun run example ios",
+    "android": "bun run example android",
+    "build": "bun run --filter '*' build",
+    "build:lib": "bun run lib build",
+    "build:web": "bun run web build",
+    "deploy:web": "bun run web deploy",
+    "typecheck": "bun run --filter '*' typecheck",
+    "lint": "eslint . && bun run web check",
+    "format": "eslint . --fix && bun run web format",
+    "test": "bun run --filter '*' test",
+    "test:watch": "bun run lib test:watch",
+    "check": "bun run lint && bun run typecheck && bun run test && bun run build",
+    "clean": "node scripts/clean.mjs",
+    "clean:deps": "node scripts/clean.mjs --deps",
+    "reset": "bun run clean:deps && bun install",
+    "release": "bun run lib release",
+    "release:dry": "bun run lib release --dry-run"
   },
   "devDependencies": {
     "@babel/eslint-parser": "^7.29.9",
@@ -71,19 +41,11 @@
     "@eslint/compat": "^2.1.0",
     "@eslint/eslintrc": "^3.3.6",
     "@eslint/js": "^9.39.5",
-    "@jest/globals": "^29.7.0",
-    "@react-native/babel-preset": "0.86.2",
     "@react-native/eslint-config": "0.86.2",
     "@react-native/eslint-plugin": "^0.87.1",
-    "@react-native/jest-preset": "0.86.2",
-    "@release-it/conventional-changelog": "^12.0.0",
-    "@testing-library/react-native": "^13",
-    "@types/react": "^19.2.0",
-    "@types/react-test-renderer": "^19",
     "@typescript-eslint/eslint-plugin": "^8.71.0",
     "@typescript-eslint/parser": "^8.71.0",
     "commitlint": "^21.2.1",
-    "del-cli": "^7.0.0",
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-eslint-comments": "^3.2.0",
@@ -94,40 +56,19 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-native": "^5.0.0",
     "hermes-eslint": "^0.37.0",
-    "jest": "^29.7.0",
     "lefthook": "^2.1.10",
     "prettier": "^3.9.6",
-    "react": "19.2.3",
-    "react-native": "0.86.3",
-    "react-native-builder-bob": "^0.43.1",
-    "react-test-renderer": "19.2.3",
-    "release-it": "^21.0.1",
     "typescript": "^6.0.3"
   },
-  "peerDependencies": {
-    "react": "*",
-    "react-native": "*"
-  },
-  "workspaces": [
-    "example"
+  "trustedDependencies": [
+    "@shopify/react-native-skia",
+    "esbuild",
+    "lefthook",
+    "workerd"
   ],
-  "react-native-builder-bob": {
-    "source": "src",
-    "output": "lib",
-    "targets": [
-      [
-        "module",
-        {
-          "esm": true
-        }
-      ],
-      [
-        "typescript",
-        {
-          "project": "tsconfig.build.json"
-        }
-      ]
-    ]
+  "overrides": {
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.2000",
+    "vitest": "5.1.2"
   },
   "prettier": {
     "quoteProps": "consistent",
@@ -136,83 +77,9 @@
     "trailingComma": "es5",
     "useTabs": false
   },
-  "jest": {
-    "preset": "@react-native/jest-preset",
-    "testEnvironmentOptions": {
-      "customExportConditions": [
-        "require",
-        "react-native",
-        "morphlet-source"
-      ]
-    },
-    "transformIgnorePatterns": [
-      "node_modules/(?!\\.bun/|((jest-)?react-native|@react-native(-community)?|@testing-library)/)"
-    ],
-    "modulePathIgnorePatterns": [
-      "<rootDir>/example/node_modules",
-      "<rootDir>/lib/",
-      "<rootDir>/inspo/",
-      "<rootDir>/apple-music-code/"
-    ],
-    "testMatch": [
-      "<rootDir>/src/**/__tests__/**/*.test.ts?(x)"
-    ]
-  },
   "commitlint": {
     "extends": [
       "@commitlint/config-conventional"
     ]
-  },
-  "release-it": {
-    "git": {
-      "commitMessage": "chore: release ${version}",
-      "tagName": "v${version}"
-    },
-    "npm": {
-      "publish": true
-    },
-    "github": {
-      "release": true,
-      "web": true
-    },
-    "plugins": {
-      "@release-it/conventional-changelog": {
-        "preset": {
-          "name": "angular"
-        }
-      }
-    }
-  },
-  "create-react-native-library": {
-    "type": "fabric-view",
-    "languages": "kotlin-swift",
-    "tools": [
-      "eslint",
-      "jest",
-      "lefthook",
-      "release-it"
-    ],
-    "version": "0.63.1"
-  },
-  "codegenConfig": {
-    "name": "MorphletSpec",
-    "type": "components",
-    "jsSrcsDir": "src/views",
-    "android": {
-      "javaPackageName": "com.morphlet"
-    },
-    "ios": {
-      "components": {
-        "MorphletHostView": {
-          "className": "MorphletHostView"
-        },
-        "MorphletContainerView": {
-          "className": "MorphletContainerView"
-        },
-        "MorphletSwitchView": {
-          "className": "MorphletSwitchView"
-        }
-      }
-    }
   }
 }
