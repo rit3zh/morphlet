@@ -1,4 +1,5 @@
-const TRAY_TRANSITIONS = ['morph', 'slide', 'fade', 'scale'] as const;
+const TRAY_TRANSITIONS = ['morph', 'slide', 'shift', 'fade', 'scale'] as const;
+const TRAY_TITLE_ALIGNMENTS = ['start', 'center', 'end'] as const;
 const TRAY_DIRECTIONS = ['forward', 'backward'] as const;
 const TRAY_DEFAULTS = {
   DURATION: 0.25,
@@ -16,6 +17,7 @@ const NO_ORIGIN_TAG = -1;
 
 export {
   TRAY_TRANSITIONS,
+  TRAY_TITLE_ALIGNMENTS,
   TRAY_DIRECTIONS,
   TRAY_DEFAULTS,
   FALLBACK_TOP_INSET,
