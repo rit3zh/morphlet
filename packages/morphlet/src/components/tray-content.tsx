@@ -6,7 +6,6 @@ import {
   type NativeSyntheticEvent,
   type ViewStyle,
 } from 'react-native';
-
 import {
   COMPONENT_NAMES,
   FALLBACK_TOP_INSET,
