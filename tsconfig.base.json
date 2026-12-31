@@ -1,11 +1,5 @@
 {
   "compilerOptions": {
-    "rootDir": ".",
-    "paths": {
-      "morphlet": [
-        "./src/index"
-      ]
-    },
     "allowUnreachableCode": false,
     "allowUnusedLabels": false,
     "customConditions": [
@@ -32,12 +26,5 @@
     "strict": true,
     "target": "ESNext",
     "verbatimModuleSyntax": true
-  },
-  "exclude": [
-    "apple-music-code",
-    "inspo",
-    "lib",
-    "node_modules",
-    "website"
-  ]
+  }
 }
