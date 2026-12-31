@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig",
+  "exclude": [
+    "lib",
+    "node_modules",
+    "src/**/__tests__"
+  ]
+}
