@@ -33,6 +33,7 @@ export type {
   TTrayAnimationPreset,
   TTrayDirection,
   TTraySpring,
+  TTrayTitleAlignment,
   TTrayTransition,
 } from '../types';
 export type {
