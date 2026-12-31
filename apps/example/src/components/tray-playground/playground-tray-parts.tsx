@@ -1,5 +1,5 @@
 import type { ComponentRef, ReactNode, Ref } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text } from 'react-native';
 import { Tray, useTray } from 'morphlet';
 
 import { SymbolView, type SFSymbol } from '../symbol-view';
@@ -25,15 +25,24 @@ export function PlaygroundTrayHeader({
 
   return (
     <Tray.Header style={styles.header}>
-      <Tray.Morph value={view ?? ''} style={styles.heading}>
-        <View style={styles.headingRow}>
-          {showBack && (
-            <CircleButton icon="chevron.left" label="Back" onPress={goBack} />
-          )}
-          <Tray.Title style={playgroundType.title} numberOfLines={1}>
-            {current.title}
-          </Tray.Title>
-        </View>
+      <Tray.Title
+        transition="shift"
+        align={showBack ? 'center' : 'start'}
+        containerStyle={[
+          styles.heading,
+          showBack && styles.headingCentered,
+          !!accessory && styles.headingWithAccessory,
+          !!accessory && showBack && styles.headingCenteredWithAccessory,
+        ]}
+        style={playgroundType.title}
+        numberOfLines={1}
+      >
+        {current.title}
+      </Tray.Title>
+      <Tray.Morph value={showBack} transition="fade" style={styles.leading}>
+        {showBack && (
+          <CircleButton icon="chevron.left" label="Back" onPress={goBack} />
+        )}
       </Tray.Morph>
       {accessory}
       <Tray.Close asChild>
@@ -239,12 +248,26 @@ const styles = StyleSheet.create({
     paddingBottom: 14,
   },
   heading: {
-    flex: 1,
+    position: 'absolute',
+    top: 20,
+    left: 20,
+    right: 20,
+    height: 30,
+    justifyContent: 'center',
+    paddingRight: 42,
   },
-  headingRow: {
+  headingCentered: {
+    paddingHorizontal: 42,
+  },
+  headingWithAccessory: {
+    paddingRight: 84,
+  },
+  headingCenteredWithAccessory: {
+    paddingHorizontal: 84,
+  },
+  leading: {
+    flex: 1,
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
     minHeight: 30,
   },
   circle: {
