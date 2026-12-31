@@ -1,6 +1,5 @@
 import * as React from 'react';
 import { useRef } from 'react';
-
 import { COMPONENT_NAMES, NO_ORIGIN_TAG } from '../constants';
 import { useTrayContext } from '../hooks';
 import type { ITrayTriggerProps } from '../interfaces';
