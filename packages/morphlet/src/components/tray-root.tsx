@@ -1,6 +1,5 @@
 import * as React from 'react';
 import { useCallback, useMemo, useRef, useState } from 'react';
-
 import { COMPONENT_NAMES, NO_ORIGIN_TAG, TRAY_DEFAULTS } from '../constants';
 import { TrayContext } from '../context';
 import { useControllableState } from '../hooks';
