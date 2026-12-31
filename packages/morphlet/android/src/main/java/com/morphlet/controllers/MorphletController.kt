@@ -144,6 +144,11 @@ class MorphletController(private val reactContext: ThemedReactContext) {
   private var radius = 0f
   private var fullScreenAmount = 0f
   private var frameSpring: MorphletSpring? = null
+
+  // How far the keyboard currently lifts the card. Kept apart from `frame` so the card can resize while the keyboard
+  // moves.
+  private var keyboardLift = 0f
+  private var keyboardSpring: MorphletSpring? = null
   private var cardSpring: MorphletSpring? = null
   private val effectSprings = mutableListOf<MorphletSpring>()
 
@@ -171,6 +176,7 @@ class MorphletController(private val reactContext: ThemedReactContext) {
     val windowView = createWindow(activity)
     dragOffset = 0f
     keyboardHeight = 0f
+    keyboardLift = 0f
     windowView.backdrop.alpha = 0f
     windowView.card.alpha = 1f
     windowView.card.translationY = OFFSCREEN_SENTINEL
@@ -203,6 +209,8 @@ class MorphletController(private val reactContext: ThemedReactContext) {
     }
     presentationState = MorphletPresentationState.DISMISSING
     cancelAnimations()
+    frame.offset(0f, -keyboardLift)
+    keyboardLift = 0f
     isMorphing = false
     contentOffsetX = 0f
     contentOffsetY = 0f
@@ -254,11 +262,37 @@ class MorphletController(private val reactContext: ThemedReactContext) {
     }
   }
 
-  internal fun keyboardDidChange(height: Float) {
+  internal fun keyboardWillChange(height: Float, animated: Boolean) {
     if (abs(height - keyboardHeight) < 0.5f) return
     keyboardHeight = height
-    applyCardGeometry(resolvedPresentSpring)
+    if (!animated) springToKeyboard()
     delegate?.controllerInsetsDidChange()
+  }
+
+  internal fun keyboardDidMove(height: Float) {
+    keyboardSpring?.cancel()
+    keyboardSpring = null
+    liftCard(height)
+  }
+
+  internal fun keyboardDidSettle() {
+    if (abs(keyboardLift - keyboardHeight) >= 0.5f) springToKeyboard()
+  }
+
+  private fun springToKeyboard() {
+    keyboardSpring?.cancel()
+    val from = keyboardLift
+    val to = keyboardHeight
+    keyboardSpring = MorphletSpring.start(
+      resolvedPresentSpring,
+      onUpdate = { progress -> liftCard(lerp(from, to, progress)) },
+    )
+  }
+
+  private fun liftCard(height: Float) {
+    if (window == null || presentationState == MorphletPresentationState.DISMISSING) return
+    keyboardLift = height
+    applyFrame()
   }
 
   internal fun insetsDidChange() {
@@ -276,7 +310,7 @@ class MorphletController(private val reactContext: ThemedReactContext) {
     val lift = -STACK_LIFT_STEP.dpToPx() * depth
     val backdropAlpha = if (depth > 0) 0f else backdropOpacity
     layer.pivotX = layer.width / 2f
-    layer.pivotY = frame.top
+    layer.pivotY = frame.top - keyboardLift
 
     val fromScale = layer.scaleX
     val fromLift = layer.translationY
@@ -606,6 +640,7 @@ class MorphletController(private val reactContext: ThemedReactContext) {
     isMorphing = false
     dragOffset = 0f
     keyboardHeight = 0f
+    keyboardLift = 0f
     stackDepth = 0
     didPushStack = false
     presentationState = MorphletPresentationState.DISMISSED
@@ -615,6 +650,8 @@ class MorphletController(private val reactContext: ThemedReactContext) {
   private fun cancelAnimations() {
     frameSpring?.cancel()
     frameSpring = null
+    keyboardSpring?.cancel()
+    keyboardSpring = null
     cardSpring?.cancel()
     cardSpring = null
     effectSprings.forEach { it.cancel() }
@@ -701,9 +738,9 @@ class MorphletController(private val reactContext: ThemedReactContext) {
     card.cornerSmoothing = cornerSmoothing * (1f - fullScreenAmount.coerceIn(0f, 1f))
     card.layout(
       frame.left.roundToInt(),
-      frame.top.roundToInt(),
+      (frame.top - keyboardLift).roundToInt(),
       frame.right.roundToInt(),
-      frame.bottom.roundToInt(),
+      (frame.bottom - keyboardLift).roundToInt(),
     )
 
     if (isMorphing) {
@@ -739,7 +776,7 @@ class MorphletController(private val reactContext: ThemedReactContext) {
     val contentWidth = contentView?.width?.toFloat()?.takeIf { it > 0f } ?: max(0f, width - 32f.dpToPx())
     val contentHeight = contentView?.height?.toFloat() ?: 0f
     val inset = if (fullScreen) 0f else bottomOffset.dpToPx()
-    val bottom = height - inset - keyboardHeight
+    val bottom = height - inset
     val left = (width - contentWidth) / 2f
     return RectF(left, bottom - contentHeight, left + contentWidth, bottom)
   }
@@ -753,7 +790,7 @@ class MorphletController(private val reactContext: ThemedReactContext) {
 
   private fun offscreenOffset(): Float {
     val height = window?.height?.toFloat() ?: return 0f
-    return max(0f, height - frame.top) + 8f.dpToPx()
+    return max(0f, height - (frame.top - keyboardLift)) + 8f.dpToPx()
   }
 
   private fun morphableOriginView(): View? {
