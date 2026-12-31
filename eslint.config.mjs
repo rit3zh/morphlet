@@ -24,12 +24,28 @@ export default defineConfig([
     },
   },
   {
+    files: ['**/*.js'],
+    languageOptions: {
+      parserOptions: {
+        babelOptions: {
+          configFile: path.join(__dirname, 'packages/morphlet/babel.config.js'),
+        },
+      },
+    },
+  },
+  {
+    files: ['**/*.mjs'],
+    languageOptions: { ecmaVersion: 'latest', sourceType: 'module' },
+  },
+  {
     ignores: [
-      'node_modules/',
-      'lib/',
-      'inspo/',
-      'website/',
-      'apple-music-code/',
+      '**/node_modules/',
+      '**/dist/',
+      '**/coverage/',
+      'packages/*/lib/',
+      'apps/example/{ios,android}/',
+      // Linted and formatted by its own toolchain, see `apps/web/vite.config.ts`.
+      'apps/web/',
     ],
   },
 ]);
