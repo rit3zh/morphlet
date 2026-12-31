@@ -1,6 +1,5 @@
 import * as React from 'react';
 import { View } from 'react-native';
-
 import { COMPONENT_NAMES } from '../constants';
 import type { ITraySectionProps } from '../interfaces';
 import { sectionStyles } from './shared';
