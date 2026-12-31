@@ -17,6 +17,7 @@ import com.morphlet.animation.MorphletSpring.Companion.lerp
 import com.morphlet.animation.MorphletSpringConfig
 import com.morphlet.utils.MorphletSnapshot
 import com.morphlet.views.MorphletSnapshotLayer
+import kotlin.math.abs
 import kotlin.math.min
 
 @OptIn(UnstableReactNativeAPI::class)
@@ -120,11 +121,12 @@ class MorphletSwitchView(context: Context) : ReactViewGroup(context), UIManagerL
   private fun runTransition(outgoing: List<MorphletSnapshotLayer>, incoming: List<View>) {
     outgoingLayers.addAll(outgoing)
     val sign = if (direction == DIRECTION_BACKWARD) -1f else 1f
+    val shift = shiftBetween(outgoing.firstOrNull(), incoming.firstOrNull(), sign)
 
     val outgoingStart = outgoing.map { Snapshot(it.alpha, it.translationX, it.translationY, it.scale) }
-    val outgoingEnd = outgoing.map { exitState(it.bounds.height(), sign) }
+    val outgoingEnd = outgoing.map { exitState(it.bounds.height(), sign, shift) }
     val incomingEnd = incoming.map { Snapshot(it.alpha.takeIf { alpha -> alpha > 0f } ?: 1f, 0f, 0f, 1f) }
-    val incomingStart = incoming.map { enterState(it.height.toFloat(), sign) }
+    val incomingStart = incoming.map { enterState(it.height.toFloat(), sign, shift) }
     incoming.forEachIndexed { index, view -> incomingStart[index].applyTo(view) }
 
     val config = spring ?: MorphletSpringConfig.fromResponse(duration, 0.7f)
@@ -149,17 +151,31 @@ class MorphletSwitchView(context: Context) : ReactViewGroup(context), UIManagerL
 
   private fun verticalShift(height: Float): Float = min(MAXIMUM_SHIFT.dpToPx(), height * 0.5f)
 
-  private fun enterState(height: Float, sign: Float): Snapshot =
+  // Both views travel the same way: towards the incoming view when the two sit in different places,
+  // otherwise along the navigation direction.
+  private fun shiftBetween(outgoing: MorphletSnapshotLayer?, incoming: View?, sign: Float): Float {
+    val distance = SHIFT_DISTANCE.dpToPx()
+    if (outgoing == null || incoming == null) return -distance * sign
+    val left = incoming.left - outgoing.bounds.left
+    val right = incoming.right - outgoing.bounds.right
+    val center = (left + right) / 2
+    if (minOf(abs(left), abs(center), abs(right)) < 1f.dpToPx()) return -distance * sign
+    return if (center > 0) distance else -distance
+  }
+
+  private fun enterState(height: Float, sign: Float, shift: Float): Snapshot =
     when (transition) {
       TRANSITION_SLIDE -> Snapshot(0f, width * sign, 0f, 1f)
+      TRANSITION_SHIFT -> Snapshot(0f, -shift, 0f, 1f)
       TRANSITION_SCALE -> Snapshot(0f, 0f, 0f, SCALED)
       TRANSITION_FADE -> Snapshot(0f, 0f, 0f, 1f)
       else -> Snapshot(0f, 0f, -verticalShift(height), MORPH_ENTER_SCALE)
     }
 
-  private fun exitState(height: Float, sign: Float): Snapshot =
+  private fun exitState(height: Float, sign: Float, shift: Float): Snapshot =
     when (transition) {
       TRANSITION_SLIDE -> Snapshot(0f, -width * sign, 0f, 1f)
+      TRANSITION_SHIFT -> Snapshot(0f, shift, 0f, 1f)
       TRANSITION_SCALE -> Snapshot(0f, 0f, 0f, SCALED)
       TRANSITION_FADE -> Snapshot(0f, 0f, 0f, 1f)
       else -> Snapshot(0f, 0f, verticalShift(height), MORPH_EXIT_SCALE)
@@ -193,12 +209,14 @@ class MorphletSwitchView(context: Context) : ReactViewGroup(context), UIManagerL
   companion object {
     const val TRANSITION_MORPH = "morph"
     const val TRANSITION_SLIDE = "slide"
+    const val TRANSITION_SHIFT = "shift"
     const val TRANSITION_FADE = "fade"
     const val TRANSITION_SCALE = "scale"
     const val DIRECTION_FORWARD = "forward"
     const val DIRECTION_BACKWARD = "backward"
 
     private const val MAXIMUM_SHIFT = 100f
+    private const val SHIFT_DISTANCE = 48f
     private const val SCALED = 0.8f
     private const val MORPH_ENTER_SCALE = 1.05f
     private const val MORPH_EXIT_SCALE = 0.95f
