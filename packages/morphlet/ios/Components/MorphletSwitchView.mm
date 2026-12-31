@@ -17,6 +17,8 @@
 
 using namespace facebook::react;
 
+static const CGFloat kShiftDistance = 48;
+
 @interface RCTViewComponentView (MorphletContainer)
 - (UIView *)currentContainerView;
 @end
@@ -163,13 +165,33 @@ using namespace facebook::react;
   return MIN(100, view.bounds.size.height * 0.5);
 }
 
-- (CGAffineTransform)enterTransformForView:(UIView *)view {
+// Both views travel the same way: towards the incoming view when the two sit in different places, otherwise
+// along the navigation direction.
+- (CGFloat)shiftFrom:(nullable UIView *)outgoing to:(nullable UIView *)incoming {
+  CGFloat directional = _direction == MorphletSwitchViewDirection::Backward ? kShiftDistance : -kShiftDistance;
+  if (!outgoing || !incoming) {
+    return directional;
+  }
+  CGFloat outgoingHalf = outgoing.bounds.size.width / 2;
+  CGFloat incomingHalf = incoming.bounds.size.width / 2;
+  CGFloat center = incoming.center.x - outgoing.center.x;
+  CGFloat left = center - incomingHalf + outgoingHalf;
+  CGFloat right = center + incomingHalf - outgoingHalf;
+  if (MIN(ABS(center), MIN(ABS(left), ABS(right))) < 1) {
+    return directional;
+  }
+  return center > 0 ? kShiftDistance : -kShiftDistance;
+}
+
+- (CGAffineTransform)enterTransformForView:(UIView *)view shift:(CGFloat)shift {
   CGFloat sign = _direction == MorphletSwitchViewDirection::Backward ? -1 : 1;
   switch (_transition) {
     case MorphletSwitchViewTransition::Morph:
       return CGAffineTransformScale(CGAffineTransformMakeTranslation(0, -[self verticalShiftForView:view]), 1.05, 1.05);
     case MorphletSwitchViewTransition::Slide:
       return CGAffineTransformMakeTranslation(self.bounds.size.width * sign, 0);
+    case MorphletSwitchViewTransition::Shift:
+      return CGAffineTransformMakeTranslation(-shift, 0);
     case MorphletSwitchViewTransition::Scale:
       return CGAffineTransformMakeScale(0.8, 0.8);
     case MorphletSwitchViewTransition::Fade:
@@ -178,13 +200,15 @@ using namespace facebook::react;
   return CGAffineTransformIdentity;
 }
 
-- (CGAffineTransform)exitTransformForView:(UIView *)view {
+- (CGAffineTransform)exitTransformForView:(UIView *)view shift:(CGFloat)shift {
   CGFloat sign = _direction == MorphletSwitchViewDirection::Backward ? -1 : 1;
   switch (_transition) {
     case MorphletSwitchViewTransition::Morph:
       return CGAffineTransformScale(CGAffineTransformMakeTranslation(0, [self verticalShiftForView:view]), 0.95, 0.95);
     case MorphletSwitchViewTransition::Slide:
       return CGAffineTransformMakeTranslation(-self.bounds.size.width * sign, 0);
+    case MorphletSwitchViewTransition::Shift:
+      return CGAffineTransformMakeTranslation(shift, 0);
     case MorphletSwitchViewTransition::Scale:
       return CGAffineTransformMakeScale(0.8, 0.8);
     case MorphletSwitchViewTransition::Fade:
@@ -195,6 +219,7 @@ using namespace facebook::react;
 
 - (void)transitionFrom:(NSArray<UIView *> *)outgoing to:(NSArray<UIView *> *)incoming {
   UIView *container = self.currentContainerView;
+  CGFloat shift = [self shiftFrom:outgoing.firstObject to:incoming.firstObject];
 
   [UIView performWithoutAnimation:^{
     for (UIView *snapshot in outgoing) {
@@ -203,13 +228,13 @@ using namespace facebook::react;
     }
     for (UIView *view in incoming) {
       view.alpha = 0;
-      view.transform = [self enterTransformForView:view];
+      view.transform = [self enterTransformForView:view shift:shift];
     }
   }];
 
   NSMutableArray<NSValue *> *exitTransforms = [NSMutableArray arrayWithCapacity:outgoing.count];
   for (UIView *snapshot in outgoing) {
-    [exitTransforms addObject:[NSValue valueWithCGAffineTransform:[self exitTransformForView:snapshot]]];
+    [exitTransforms addObject:[NSValue valueWithCGAffineTransform:[self exitTransformForView:snapshot shift:shift]]];
   }
 
   __weak __typeof(self) weakSelf = self;
