@@ -4,7 +4,6 @@ import {
   type ElementType,
   type ReactNode,
 } from 'react';
-
 import type { ITrayViewProps } from '../interfaces';
 
 const viewElements = (
@@ -31,4 +30,13 @@ const fullScreenViewNames = (
     .filter((view) => view.fullScreen)
     .map((view) => view.name);
 
-export { firstViewName, fullScreenViewNames };
+const textContent = (children: ReactNode): string =>
+  Children.toArray(children)
+    .map((child) =>
+      isValidElement<{ children?: ReactNode }>(child)
+        ? textContent(child.props.children)
+        : String(child)
+    )
+    .join('');
+
+export { firstViewName, fullScreenViewNames, textContent };
