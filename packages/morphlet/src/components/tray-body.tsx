@@ -1,7 +1,6 @@
 import * as React from 'react';
 import { useEffect } from 'react';
 import { StyleSheet } from 'react-native';
-
 import { COMPONENT_NAMES } from '../constants';
 import { TrayBodyContext } from '../context';
 import { useTrayContext } from '../hooks';
