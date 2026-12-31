@@ -9,7 +9,7 @@ type TNativeSpring = Readonly<{
 
 interface INativeSwitchViewProps extends ViewProps {
   transition?: CodegenTypes.WithDefault<
-    'morph' | 'slide' | 'fade' | 'scale',
+    'morph' | 'slide' | 'shift' | 'fade' | 'scale',
     'morph'
   >;
   direction?: CodegenTypes.WithDefault<'forward' | 'backward', 'forward'>;
