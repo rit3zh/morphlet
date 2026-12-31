@@ -1,5 +1,4 @@
 import * as React from 'react';
-
 import { COMPONENT_NAMES } from '../constants';
 import { useTrayContext } from '../hooks';
 import type { ITrayCloseProps } from '../interfaces';
