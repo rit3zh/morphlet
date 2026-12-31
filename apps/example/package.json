@@ -21,6 +21,7 @@
     "expo-router": "~57.0.24",
     "expo-status-bar": "~57.0.1",
     "expo-symbols": "~57.0.3",
+    "morphlet": "workspace:*",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-native": "0.86.3",
@@ -46,10 +47,14 @@
     "build:android": "cd android && ./gradlew assembleDebug -DtestBuildType=debug -Dorg.gradle.jvmargs=-Xmx4g",
     "build:web": "expo export --platform web",
     "lint": "expo lint",
-    "symbols": "swift scripts/export-symbols.swift && prettier --write src/components/symbol-images.ts"
+    "symbols": "swift scripts/export-symbols.swift && prettier --write src/components/symbol-images.ts",
+    "generate:native": "expo prebuild",
+    "typecheck": "tsc",
+    "clean": "node ../../scripts/clean.mjs ."
   },
   "private": true,
   "devDependencies": {
+    "@types/react": "^19.2.0",
     "babel-preset-expo": "~57.0.0",
     "react-native-builder-bob": "^0.43.1",
     "react-native-monorepo-config": "^0.4.0"
