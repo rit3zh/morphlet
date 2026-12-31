@@ -60,6 +60,7 @@ export default function GameScreen() {
       <StatusBar style="light" />
 
       <Animated.ScrollView
+        keyboardShouldPersistTaps="handled"
         onScroll={onScroll}
         scrollEventThrottle={16}
         contentInsetAdjustmentBehavior="never"
