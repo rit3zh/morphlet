@@ -6,102 +6,58 @@ We want this community to be friendly and respectful to each other. Please follo
 
 ## Development workflow
 
-This project is a monorepo managed using [Yarn workspaces](https://yarnpkg.com/features/workspaces). It contains the following packages:
+This project is a monorepo managed with [Bun workspaces](https://bun.sh/docs/install/workspaces):
 
-- The library package in the root directory.
-- An example app in the `example/` directory.
+| Path                | What it is                                                   |
+| ------------------- | ------------------------------------------------------------ |
+| `packages/morphlet` | The library published to npm: TypeScript, iOS, Android, C++. |
+| `apps/example`      | Expo app for trying out changes to the library.              |
+| `apps/web`          | Documentation website, a Cloudflare Worker.                  |
+| `scripts`           | Helper scripts shared by the workspaces.                     |
 
-To get started with the project, make sure you have the correct version of [Node.js](https://nodejs.org/) installed. See the [`.nvmrc`](./.nvmrc) file for the version used in this project.
-
-Run `yarn` in the root directory to install the required dependencies for each package:
-
-```sh
-yarn
-```
-
-> Since the project relies on Yarn workspaces, you cannot use [`npm`](https://github.com/npm/cli) for development without manually migrating.
-
-This project uses Nitro Modules. If you're not familiar with how Nitro works, make sure to check the [Nitro Modules Docs](https://nitro.margelo.com/).
-
-You need to run [Nitrogen](https://nitro.margelo.com/docs/nitrogen) to generate the boilerplate code required for this project. The example app will not build without this step.
-
-Run **Nitrogen** in following cases:
-
-- When you make changes to any `*.nitro.ts` files.
-- When running the project for the first time (since the generated files are not committed to the repository).
-
-To invoke **Nitrogen**, use the following command:
+You need [Bun](https://bun.sh) and the [Node.js](https://nodejs.org/) version in [`.nvmrc`](./.nvmrc). Install everything from the root directory:
 
 ```sh
-yarn nitrogen
+bun install
 ```
 
-The [example app](/example/) demonstrates usage of the library. You need to run it to test any changes you make.
+### Scripts
 
-It is configured to use the local version of the library, so any changes you make to the library's source code will be reflected in the example app. Changes to the library's JavaScript code will be reflected in the example app without a rebuild, but native code changes will require a rebuild of the example app.
+Run these from the root directory:
 
-If you want to use Android Studio or Xcode to edit the native code, you can open the `example/android` or `example/ios` directories respectively in those editors. To edit the Objective-C or Swift files, open `example/ios/MorphletExample.xcworkspace` in Xcode and find the source files at `Pods > Development Pods > Morphlet`.
+| Command                   | What it does                                                    |
+| ------------------------- | --------------------------------------------------------------- |
+| `bun ios` / `bun android` | Build and run the example app.                                  |
+| `bun dev:example`         | Start Metro for an example app that is already installed.       |
+| `bun dev:web`             | Start the website locally.                                      |
+| `bun run build`           | Build the library and the website.                              |
+| `bun typecheck`           | Type-check every workspace.                                     |
+| `bun lint`                | Lint every workspace.                                           |
+| `bun format`              | Fix lint and formatting problems.                               |
+| `bun run test`            | Run all tests. `bun test:watch` watches the library's.          |
+| `bun run check`           | Lint, type-check, test and build. Run it before a pull request. |
+| `bun clean`               | Remove build output.                                            |
+| `bun reset`               | Remove build output and `node_modules`, then reinstall.         |
+| `bun deploy:web`          | Deploy the website to Cloudflare.                               |
 
-To edit the Java or Kotlin files, open `example/android` in Android studio and find the source files at `morphlet` under `Android`.
+> Use `bun run` for `build`, `test` and `check`. Without `run`, those names start Bun's own commands.
 
-You can use various commands from the root directory to work with the project.
+To run any other script in one workspace, use `bun lib <script>`, `bun example <script>` or `bun web <script>`, for example `bun example generate:native --clean`.
 
-To start the packager:
+### Working on the library
 
-```sh
-yarn example start
-```
+The example app uses the library's source directly. JavaScript changes show up without a rebuild, but native changes need the example app to be rebuilt.
 
-To run the example app on Android:
+`bun ios` and `bun android` generate the native projects in `apps/example/ios` and `apps/example/android`, which are not committed. To edit native code in an IDE:
 
-```sh
-yarn example android
-```
+- **iOS:** open the `.xcworkspace` in `apps/example/ios` with Xcode and find the source files at `Pods > Development Pods > Morphlet`.
+- **Android:** open `apps/example/android` in Android Studio and find the source files at `morphlet` under `Android`.
 
-To run the example app on iOS:
+Remember to add tests for your change if possible.
 
-```sh
-yarn example ios
-```
+### Working on the website
 
-To confirm that the app is running with the new architecture, you can check the Metro logs for a message like this:
-
-```sh
-Running "MorphletExample" with {"fabric":true,"initialProps":{"concurrentRoot":true},"rootTag":1}
-```
-
-Note the `"fabric":true` and `"concurrentRoot":true` properties.
-
-To run the example app on Web:
-
-```sh
-yarn example web
-```
-
-Make sure your code passes TypeScript:
-
-```sh
-yarn typecheck
-```
-
-To check for linting errors, run the following:
-
-```sh
-yarn lint
-```
-
-To fix formatting errors, run the following:
-
-```sh
-yarn lint --fix
-```
-
-Remember to add tests for your change if possible. Run the unit tests by:
-
-```sh
-yarn test
-```
-
+The website in `apps/web` renders its pages in the Worker with Hono JSX. The recordings in `src/media` are encoded from `frame-previews`, `previews` and `hero-previews` at the root. After changing one, encode it again with its number, for example `node scripts/media.mjs 04` from `apps/web`, or `overview` for the one on the Overview page. This needs [ffmpeg](https://ffmpeg.org) with AV1 and H.264 support.
 
 ### Commit message convention
 
@@ -116,32 +72,17 @@ We follow the [conventional commits specification](https://www.conventionalcommi
 
 Our pre-commit hooks verify that your commit message matches this format when committing.
 
-
 ### Publishing to npm
 
-We use [release-it](https://github.com/release-it/release-it) to make it easier to publish new versions. It handles common tasks like bumping version based on semver, creating tags and releases etc.
-
-To publish new versions, run the following:
+We use [release-it](https://github.com/release-it/release-it) to bump the version, create the tag and GitHub release, and publish `packages/morphlet`:
 
 ```sh
-yarn release
+bun release:dry # preview
+bun release
 ```
 
+Commits that only touch `apps/` are left out of the changelog and the version bump. The root `README.md` and `LICENSE` are copied into the package when it is packed.
 
-### Scripts
-
-The `package.json` file contains various scripts for common tasks:
-
-- `yarn`: setup project by installing dependencies.
-- `yarn typecheck`: type-check files with TypeScript.
-  - `yarn lint`: lint files with [ESLint](https://eslint.org/).
-    - `yarn test`: run unit tests with [Jest](https://jestjs.io/).
-  - `yarn example start`: start the Metro server for the example app.
-- `yarn example android`: run the example app on Android.
-- `yarn example ios`: run the example app on iOS.
-  - `yarn example web`: run the example app on Web.
-- `yarn example build:web`: build the example app for Web.
-  
 ### Sending a pull request
 
 > **Working on your first pull request?** You can learn how from this _free_ series: [How to Contribute to an Open Source Project on GitHub](https://app.egghead.io/playlists/how-to-contribute-to-an-open-source-project-on-github).
