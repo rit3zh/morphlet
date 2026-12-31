@@ -1,6 +1,5 @@
 import { Children, cloneElement, type ReactElement, type Ref } from 'react';
 import { Pressable } from 'react-native';
-
 import type { ITrayCloseProps } from '../../interfaces';
 import type { THostRef, TPressHandler } from '../../types';
 import { assignRef, composePress } from '../../utils';
