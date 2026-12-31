@@ -43,6 +43,12 @@ const EXAMPLES: IExample[] = [
     icon: 'arrow.up.left.and.arrow.down.right',
     href: '/layout-freeze',
   },
+  {
+    title: 'Previews',
+    subtitle: 'One small screen per component, for the docs.',
+    icon: 'play.fill',
+    href: '/previews',
+  },
 ];
 
 export default function HomeScreen() {
